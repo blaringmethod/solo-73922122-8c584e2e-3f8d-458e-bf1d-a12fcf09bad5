@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>手语跟练预览 · 镜像校正</title>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>手语跟练预览 · 镜像校正</h1>
+        <div class="actions">
+          <button id="openBtn" class="primary">打开视频…</button>
+          <input id="fileInput" type="file" accept="video/mp4,video/*" hidden />
+          <label class="toggle" title="跟练预览：镜像段画面翻回，方向提示随画面一起翻转">
+            <input id="flipToggle" type="checkbox" checked />
+            跟练预览（翻转镜像段）
+          </label>
+          <button id="exportBtn">导出标注</button>
+          <button id="importBtn">导入标注</button>
+          <input id="importInput" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main>
+        <section class="stage">
+          <div id="videoWrap" class="video-wrap">
+            <video id="video" playsinline preload="auto"></video>
+            <div id="dropHint" class="drop-hint">请打开本地 MP4 视频文件</div>
+            <div id="overlay" class="overlay">
+              <div id="hints" class="hints"></div>
+              <div class="badges">
+                <span id="mirrorBadge" class="badge mirror" hidden></span>
+                <span id="seekBadge" class="badge seek" hidden>定位中…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="playBtn" class="primary">▶ 播放</button>
+            <button id="stepBackBtn" title="上一帧（约）">⏮ -1帧</button>
+            <button id="stepFwdBtn" title="下一帧（约）">+1帧 ⏭</button>
+            <span id="timeLabel" class="time">--:--.--- / --:--.---</span>
+            <label class="rate">
+              速度
+              <select id="rateSelect">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="timeline" class="timeline" title="点击 / 拖动定位">
+            <div id="mirrorTrack" class="track mirror-track"></div>
+            <div id="annoTrack" class="track anno-track"></div>
+            <div id="targetMarker" class="target-marker" hidden></div>
+            <div id="playhead" class="playhead"></div>
+          </div>
+          <div class="legend">
+            <span><i class="sw mirror"></i>镜像时段（原片被镜像）</span>
+            <span><i class="sw left"></i>朝左提示</span>
+            <span><i class="sw right"></i>朝右提示</span>
+            <span><i class="sw flipped"></i>提示落在镜像段内（预览时方向随画面翻转）</span>
+          </div>
+        </section>
+
+        <aside>
+          <section class="panel">
+            <h2>镜像时段 <small>整数毫秒 · 含起点、不含终点</small></h2>
+            <div class="draft">
+              <input id="mStart" type="number" min="0" step="1" placeholder="起点 ms" />
+              <input id="mEnd" type="number" min="0" step="1" placeholder="终点 ms" />
+              <div class="draft-btns">
+                <button id="mUseStart">起点=当前帧</button>
+                <button id="mUseEnd">终点=当前帧</button>
+                <button id="mAdd" class="primary">添加镜像段</button>
+              </div>
+            </div>
+            <ul id="mirrorList" class="item-list"></ul>
+          </section>
+
+          <section class="panel">
+            <h2>方向标注 <small>方向相对原片画面</small></h2>
+            <div class="draft">
+              <input id="aStart" type="number" min="0" step="1" placeholder="起点 ms" />
+              <input id="aEnd" type="number" min="0" step="1" placeholder="终点 ms" />
+              <select id="aDir">
+                <option value="left">朝左（原画面）</option>
+                <option value="right">朝右（原画面）</option>
+              </select>
+              <input id="aNote" type="text" placeholder="动作说明（可选）" />
+              <div class="draft-btns">
+                <button id="aUseStart">起点=当前帧</button>
+                <button id="aUseEnd">终点=当前帧</button>
+                <button id="aAdd" class="primary">添加标注</button>
+              </div>
+            </div>
+            <ul id="annoList" class="item-list"></ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
